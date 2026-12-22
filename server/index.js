@@ -158,7 +158,9 @@ function scheduleProfileRefresh(user) {
 
 app.get('/api/auth/login', (req, res) => {
   const state = random()
-  res.cookie('oauth_state', state, { ...cookieOptions, maxAge: 10 * 60 * 1000 })
+  res.cookie('oauth_state', state, {
+    httpOnly: true, sameSite: 'lax', secure: appUrl.protocol === 'https:', path: '/', maxAge: 10 * 60 * 1000,
+  })
   const params = new URLSearchParams({
     client_id: BLIZZARD_CLIENT_ID, redirect_uri: callbackUrl,
     response_type: 'code', scope: 'wow.profile', state,
