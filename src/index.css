@@ -1,0 +1,8 @@
+:root { font-family: system-ui, sans-serif; color: #e8e2d6; background: #101516; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 50% -20%, #263b35, transparent 60%), #101516; }
+button, input, select { font: inherit; }
+button, a.button { cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+a { color: #e7c977; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #e7c977; outline-offset: 2px; }
