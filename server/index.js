@@ -4,6 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import express from 'express'
 import cookieParser from 'cookie-parser'
+import { rateLimit } from 'express-rate-limit'
 import pg from 'pg'
 
 const { DATABASE_URL, BLIZZARD_CLIENT_ID, BLIZZARD_CLIENT_SECRET, TOKEN_ENCRYPTION_KEY } = process.env
@@ -12,7 +13,7 @@ const appUrl = new URL(process.env.APP_URL || 'http://localhost:5173')
 const key = Buffer.from(TOKEN_ENCRYPTION_KEY || '', 'base64')
 if (!DATABASE_URL || !BLIZZARD_CLIENT_ID || !BLIZZARD_CLIENT_SECRET || key.length !== 32 ||
     !['us', 'eu', 'kr', 'tw'].includes(region) || !['http:', 'https:'].includes(appUrl.protocol) ||
-    (appUrl.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(appUrl.hostname)) ||
+    (appUrl.protocol !== 'https:' && (process.env.NODE_ENV === 'production' || !['localhost', '127.0.0.1'].includes(appUrl.hostname))) ||
     appUrl.origin !== appUrl.href.replace(/\/$/, '')) {
   throw new Error('Check DATABASE_URL, Blizzard credentials, region, APP_URL, and the 32-byte TOKEN_ENCRYPTION_KEY')
 }
@@ -43,6 +44,9 @@ await pool.query(`
 
 const app = express()
 app.disable('x-powered-by')
+if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1)
+app.use(rateLimit({ windowMs: 60 * 1000, limit: 600, standardHeaders: true, legacyHeaders: false }))
+app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 50, standardHeaders: true, legacyHeaders: false }))
 app.use(express.json({ limit: '16kb' }))
 app.use(cookieParser())
 app.use('/api', (req, res, next) => {

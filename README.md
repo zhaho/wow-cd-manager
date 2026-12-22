@@ -11,7 +11,7 @@ Requires Node.js 20.19+ or 22.12+ and PostgreSQL. Create a database and a [Battl
 
 The server creates its tables on startup. The database user needs permission to create tables. Back up the encryption key securely: changing it makes stored Battle.net tokens unreadable until users reconnect. Never commit `.env` or use the example settings for a public deployment.
 
-For production, run `npm run build` and `npm start`. Set `APP_URL` to the public HTTPS origin (without a path), register `APP_URL/api/auth/callback` with Blizzard, and configure the database connection securely. The server listens on `PORT` (default 3001) and serves the built app. HTTPS termination must be configured by the deployment.
+For production, run `npm run build` and `npm start`. Set `APP_URL` to the public HTTPS origin (without a path), register `APP_URL/api/auth/callback` with Blizzard, and configure the database connection securely. The server listens on `PORT` (default 3001) and serves the built app. HTTPS termination must be configured by the deployment. Set `TRUST_PROXY=1` only when the server is directly behind one trusted reverse proxy that overwrites forwarded client IP headers, so rate limiting uses the client IP.
 
 ## Battle.net authorization
 
